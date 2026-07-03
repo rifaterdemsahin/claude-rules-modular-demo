@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" font-family="Consolas, monospace" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#00d4aa"/>
+    </marker>
+    <marker id="arrow-empty" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="none" stroke="#00d4aa" stroke-width="1.5"/>
+    </marker>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1628"/>
+      <stop offset="100%" style="stop-color:#162240"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2a4a;stop-opacity:0.9"/>
+      <stop offset="100%" style="stop-color:#0d1b3e;stop-opacity:0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="700" fill="url(#bg)" rx="8"/>
+
+  <text x="450" y="30" text-anchor="middle" fill="#00d4aa" font-size="18" font-weight="bold">📐 Class Diagram — Claude Rules Architecture</text>
+
+  <!-- RuleFile box -->
+  <rect x="30" y="60" width="200" height="120" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="130" y="82" text-anchor="middle" fill="#00d4aa" font-weight="bold">RuleFile</text>
+  <line x1="30" y1="90" x2="230" y2="90" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="40" y="108" fill="#aac">- name: string</text>
+  <text x="40" y="124" fill="#aac">- entries: RuleEntry[]</text>
+  <line x1="30" y1="132" x2="230" y2="132" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="40" y="148" fill="#8cf">+ totalTokens: number</text>
+  <text x="40" y="164" fill="#8cf">+ topicCount: number</text>
+
+  <!-- RuleEntry box -->
+  <rect x="270" y="60" width="200" height="120" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="370" y="82" text-anchor="middle" fill="#00d4aa" font-weight="bold">RuleEntry</text>
+  <line x1="270" y1="90" x2="470" y2="90" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="280" y="108" fill="#aac">- topic: RuleTopic</text>
+  <text x="280" y="124" fill="#aac">- content: string</text>
+  <text x="280" y="140" fill="#aac">- tokens: number</text>
+
+  <!-- ContextQuery box -->
+  <rect x="510" y="60" width="220" height="120" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="620" y="82" text-anchor="middle" fill="#00d4aa" font-weight="bold">ContextQuery</text>
+  <line x1="510" y1="90" x2="730" y2="90" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="520" y="108" fill="#aac">- id: string</text>
+  <text x="520" y="124" fill="#aac">- query: string</text>
+  <text x="520" y="140" fill="#aac">- requiredTopic: RuleTopic</text>
+  <text x="520" y="156" fill="#aac">- requiredTokens: number</text>
+
+  <!-- Composition: RuleFile * -- 1..* RuleEntry -->
+  <line x1="230" y1="110" x2="270" y2="110" stroke="#00d4aa" stroke-width="1.5"/>
+  <polygon points="270,106 278,110 270,114" fill="#00d4aa"/>
+
+  <!-- ProcessResult box -->
+  <rect x="30" y="230" width="280" height="170" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="170" y="252" text-anchor="middle" fill="#00d4aa" font-weight="bold">ProcessResult</text>
+  <line x1="30" y1="260" x2="310" y2="260" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="40" y="278" fill="#aac">+ status: 'success' | 'partial' | 'failure'</text>
+  <text x="40" y="294" fill="#aac">+ tokensConsumed: number</text>
+  <text x="40" y="310" fill="#aac">+ tokensWasted: number</text>
+  <text x="40" y="326" fill="#aac">+ errors: string[]</text>
+  <text x="40" y="342" fill="#aac">+ destructiveActionBlocked: boolean</text>
+  <text x="40" y="358" fill="#aac">+ contextLeak: boolean</text>
+  <text x="40" y="374" fill="#aac">+ attemptLog: object[]</text>
+
+  <!-- Error classes -->
+  <rect x="350" y="230" width="220" height="170" rx="6" fill="url(#cardGrad)" stroke="#e94560" stroke-width="1.5"/>
+  <text x="460" y="252" text-anchor="middle" fill="#e94560" font-weight="bold">RuleProcessError (abstract)</text>
+  <line x1="350" y1="260" x2="570" y2="260" stroke="#e94560" stroke-width="0.5"/>
+  <text x="360" y="278" fill="#aac">+ recoverable: boolean</text>
+  <text x="360" y="294" fill="#aac">+ code: string</text>
+  <line x1="350" y1="302" x2="570" y2="302" stroke="#e94560" stroke-width="0.5"/>
+  <text x="360" y="320" fill="#e94560" font-size="11">├─ TransientLookupError (recoverable)</text>
+  <text x="360" y="336" fill="#e94560" font-size="11">├─ ContextOverflowError (recoverable)</text>
+  <text x="360" y="352" fill="#e94560" font-size="11">├─ DestructiveActionError (fatal)</text>
+  <text x="360" y="368" fill="#e94560" font-size="11">├─ RuleNotFoundError (fatal)</text>
+  <text x="360" y="384" fill="#e94560" font-size="11">└─ DeveloperFrustrationError (fatal)</text>
+
+  <!-- Coordinator box -->
+  <rect x="620" y="230" width="250" height="170" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="745" y="252" text-anchor="middle" fill="#00d4aa" font-weight="bold">Coordinator</text>
+  <line x1="620" y1="260" x2="870" y2="260" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="630" y="278" fill="#aac">+ runWorkload(queries, processFn)</text>
+  <text x="630" y="294" fill="#aac">  → CoordinatorStats</text>
+  <line x1="620" y1="302" x2="870" y2="302" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="630" y="320" fill="#8cf">Uses duck-typed interface:</text>
+  <text x="630" y="338" fill="#8cf">  process(query) → Promise&lt;ProcessResult&gt;</text>
+  <text x="630" y="356" fill="#aac">Can accept naive OR resilient impl</text>
+
+  <!-- Arrow: processFn implements -->
+  <line x1="620" y1="340" x2="310" y2="340" stroke="#00d4aa" stroke-width="1" marker-end="url(#arrow-empty)" stroke-dasharray="5,3"/>
+
+  <!-- CoordinatorStats -->
+  <rect x="620" y="450" width="250" height="120" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="745" y="472" text-anchor="middle" fill="#00d4aa" font-weight="bold">CoordinatorStats</text>
+  <line x1="620" y1="480" x2="870" y2="480" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="630" y="498" fill="#aac">+ coordinatorInterventions: number</text>
+  <text x="630" y="514" fill="#aac">+ totalTokensConsumed: number</text>
+  <text x="630" y="530" fill="#aac">+ successRate: number</text>
+  <text x="630" y="546" fill="#aac">+ contextLeaks: number</text>
+
+  <!-- Naive vs Resilient boxes at bottom -->
+  <rect x="30" y="460" width="250" height="100" rx="6" fill="url(#cardGrad)" stroke="#e94560" stroke-width="2"/>
+  <text x="155" y="482" text-anchor="middle" fill="#e94560" font-weight="bold">❌ Naive (Monolithic)</text>
+  <line x1="30" y1="490" x2="280" y2="490" stroke="#e94560" stroke-width="0.5"/>
+  <text x="40" y="508" fill="#f88">processWithMonolithicRules()</text>
+  <text x="40" y="524" fill="#f88">throws raw exceptions</text>
+  <text x="40" y="540" fill="#f88">no local recovery</text>
+
+  <rect x="30" y="580" width="250" height="100" rx="6" fill="url(#cardGrad)" stroke="#00d4aa" stroke-width="2"/>
+  <text x="155" y="602" text-anchor="middle" fill="#00d4aa" font-weight="bold">✅ Resilient (Modular)</text>
+  <line x1="30" y1="610" x2="280" y2="610" stroke="#00d4aa" stroke-width="0.5"/>
+  <text x="40" y="628" fill="#8f8">processWithModularRules()</text>
+  <text x="40" y="644" fill="#8f8">local retry (3×) on transient</text>
+  <text x="40" y="660" fill="#8f8">structured escalation on fatal</text>
+
+  <!-- Arrow from error to naive -->
+  <line x1="350" y1="340" x2="280" y2="500" stroke="#e94560" stroke-width="1" marker-end="url(#arrow)" stroke-dasharray="5,3"/>
+  <text x="300" y="420" fill="#e94560" font-size="10">throws</text>
+
+  <line x1="350" y1="340" x2="280" y2="620" stroke="#00d4aa" stroke-width="1" marker-end="url(#arrow)" stroke-dasharray="5,3"/>
+  <text x="295" y="540" fill="#00d4aa" font-size="10">catches locally</text>
+
+  <!-- Legend -->
+  <rect x="620" y="600" width="250" height="80" rx="6" fill="url(#cardGrad)" stroke="#556" stroke-width="1"/>
+  <text x="745" y="620" text-anchor="middle" fill="#aac" font-weight="bold">Legend</text>
+  <line x1="630" y1="638" x2="680" y2="638" stroke="#00d4aa" stroke-width="1.5"/>
+  <text x="690" y="643" fill="#8cf">→ uses / creates</text>
+  <line x1="630" y1="660" x2="680" y2="660" stroke="#e94560" stroke-width="1.5"/>
+  <text x="690" y="665" fill="#e94560">→ error subclass</text>
+</svg>

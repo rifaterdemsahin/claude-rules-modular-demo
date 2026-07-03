@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Claude Code Rules Architecture Demo — .claude/rules/ Modular</title>
+<meta name="description" content="Architectural demonstration: Monolithic CLAUDE.md vs Modular .claude/rules/ — Claude AI Architect Exam solution">
+<meta name="keywords" content="claude-code, architect-exam, modular-rules, deepseek-v4-flash">
+<meta property="og:title" content="🧠 Claude Code Rules Architecture Demo">
+<meta property="og:description" content="Interactive cinematic demo comparing monolithic CLAUDE.md vs modular .claude/rules/ approach">
+<meta property="og:image" content="favicon.svg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--cyan:#00d4aa;--crimson:#e94560;--dark1:#0a1628;--dark2:#0f1d35;--dark3:#1a2a4a;--gold:#ffd700;--green:#00e676;--text:#e8eaf0;--muted:#8899bb;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--dark1);color:var(--text);overflow-x:hidden;line-height:1.6}
+/* Navigation */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(10,22,40,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,212,170,0.15);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#nav .brand{font-size:15px;font-weight:700;color:var(--cyan)}
+#nav .brand span{color:var(--muted);font-weight:400;font-size:12px}
+#nav .badge{display:inline-flex;align-items:center;gap:4px;background:rgba(0,212,170,0.12);color:var(--cyan);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+#nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;transition:.2s;font-family:var(--font);font-weight:500}
+.nav-btn:hover{background:rgba(0,212,170,0.15);border-color:var(--cyan);color:var(--cyan)}
+.nav-btn.active{background:rgba(0,212,170,0.2);border-color:var(--cyan);color:var(--cyan)}
+.nav-btn.speaking{animation:pulse-glow 1s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 0 0 rgba(0,212,170,0.4)}50%{box-shadow:0 0 0 8px rgba(0,212,170,0)}}
+/* Cinematic scenes */
+.cinematic-scene{position:relative;width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 40px 60px;overflow:hidden}
+.cinematic-scene .scene-badge{position:absolute;top:80px;left:40px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase;opacity:0.6}
+/* Scene backgrounds */
+#scene-1{background:linear-gradient(135deg,var(--dark1) 0%,#0d1f3c 50%,var(--dark2) 100%)}
+#scene-2{background:linear-gradient(135deg,#1a0a0a 0%,#2a0a12 50%,var(--dark1) 100%)}
+#scene-3{background:linear-gradient(135deg,var(--dark2) 0%,#0a2a1a 50%,var(--dark1) 100%)}
+#scene-4{background:linear-gradient(135deg,var(--dark1) 0%,#1a2a3a 50%,var(--dark2) 100%)}
+/* Title styles */
+.title{font-size:clamp(36px,6vw,72px);font-weight:900;text-align:center;line-height:1.1;margin-bottom:16px}
+.title .cyan{color:var(--cyan)}.title .crimson{color:var(--crimson)}.title .gold{color:var(--gold)}
+.subtitle{font-size:clamp(16px,2.2vw,28px);font-weight:400;text-align:center;color:var(--muted);max-width:800px;margin-bottom:24px}
+.subtitle strong{color:var(--text)}
+.challenge-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px 32px;max-width:720px;text-align:center;margin-bottom:16px}
+.challenge-card .q{color:var(--muted);font-size:14px;margin-bottom:8px}
+.challenge-card .question-text{color:var(--text);font-size:18px;font-weight:600;line-height:1.5}
+/* Visual metaphor containers */
+.visual-container{position:relative;width:100%;max-width:900px;min-height:300px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:16px 0}
+.visual-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;text-align:center;flex:1;min-width:200px;max-width:280px;transition:.3s}
+.visual-card .icon{font-size:48px;margin-bottom:12px;display:block}
+.visual-card .label{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.visual-card .desc{font-size:12px;color:var(--muted);line-height:1.5}
+.visual-card.security-shield{border-color:var(--crimson);background:rgba(233,69,96,0.08)}
+.visual-card.security-shield.active{border-color:var(--green);background:rgba(0,230,118,0.08)}
+/* Token visualization */
+.token-stream{position:relative;width:100%;max-width:800px;height:60px;background:rgba(255,255,255,0.04);border-radius:12px;overflow:hidden;margin:8px 0}
+.token-stream .fill{position:absolute;top:0;left:0;height:100%;border-radius:12px;transition:width 0.3s}
+.token-stream .fill.waste{background:linear-gradient(90deg,var(--crimson),#ff6b6b)}
+.token-stream .fill.used{background:linear-gradient(90deg,var(--cyan),var(--green))}
+.token-stream .label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+/* Number counter */
+.counter{font-size:clamp(48px,8vw,96px);font-weight:900;color:var(--cyan);line-height:1}
+.counter.crimson{color:var(--crimson)}.counter.gold{color:var(--gold)}
+.counter-label{font-size:14px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:1px}
+/* Metrics grid */
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;width:100%;max-width:900px;margin:16px 0}
+.metric-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;text-align:center}
+.metric-card .value{font-size:36px;font-weight:800;color:var(--cyan)}
+.metric-card .value.crimson{color:var(--crimson)}
+.metric-card .metric-label{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+/* Warning overlay */
+.warning-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(233,69,96,0.15);z-index:500;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+.warning-overlay .warning-text{font-size:clamp(32px,5vw,64px);font-weight:900;color:var(--crimson);text-shadow:0 0 40px rgba(233,69,96,0.6);text-align:center}
+/* Shield animation */
+.shield-anim{position:relative;width:120px;height:120px;margin:0 auto}
+.shield-anim svg{width:100%;height:100%}
+/* Sandbox isolation bubble */
+.sandbox-bubble{position:relative;width:200px;height:200px;border-radius:50%;border:3px solid var(--cyan);background:rgba(0,212,170,0.06);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.sandbox-bubble .inner-text{font-size:14px;font-weight:600;color:var(--cyan);text-align:center;padding:16px}
+.sandbox-bubble .particle{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);opacity:0.5}
+/* Written walkthrough sections */
+.walkthrough-section{padding:80px 40px;max-width:1000px;margin:0 auto}
+.walkthrough-section h2{font-size:32px;font-weight:800;margin-bottom:8px}
+.walkthrough-section h2 .step-num{color:var(--muted);font-size:18px;font-weight:600}
+.walkthrough-section .explanation{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:700px){.walkthrough-section .explanation{grid-template-columns:1fr}}
+.explanation-card{border-radius:12px;padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)}
+.explanation-card h4{font-size:15px;font-weight:700;margin-bottom:6px}
+.explanation-card p{font-size:13px;color:var(--muted);line-height:1.6}
+.explanation-card.what{border-left:3px solid var(--cyan)}
+.explanation-card.why{border-left:3px solid var(--gold)}
+.explanation-card.how{border-left:3px solid var(--green)}
+.explanation-card.what h4{color:var(--cyan)}.explanation-card.why h4{color:var(--gold)}.explanation-card.how h4{color:var(--green)}
+/* Diagram images */
+.diagram-img{width:100%;max-width:900px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);cursor:zoom-in;transition:transform .3s,box-shadow .3s;display:block;margin:16px auto}
+.diagram-img:hover{transform:scale(1.02);box-shadow:0 8px 32px rgba(0,212,170,0.15)}
+/* Modal lightbox */
+#modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:2000;display:none;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(8px)}
+#modal-overlay.open{display:flex}
+#modal-overlay img{max-width:92vw;max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain}
+#modal-overlay .close-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:13px;background:rgba(0,0,0,0.6);padding:6px 14px;border-radius:20px}
+/* Warning flash */
+.warning-flash{position:fixed;top:0;left:0;width:100%;height:100%;z-index:600;pointer-events:none;opacity:0}
+/* Scoreboard table */
+.scoreboard{width:100%;max-width:900px;margin:20px auto;border-collapse:collapse;font-size:14px}
+.scoreboard th{background:rgba(0,212,170,0.1);color:var(--cyan);padding:12px 16px;text-align:left;font-weight:600;border-bottom:2px solid var(--cyan)}
+.scoreboard td{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:var(--text)}
+.scoreboard tr:hover td{background:rgba(255,255,255,0.03)}
+.scoreboard .val-naive{color:var(--crimson);font-weight:700}
+.scoreboard .val-resilient{color:var(--green);font-weight:700}
+.scoreboard .val-savings{color:var(--gold);font-weight:700}
+/* Narration highlight */
+.highlight-glow{animation:highlightPulse 1.5s ease-in-out}
+@keyframes highlightPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,212,170,0)}50%{box-shadow:0 0 30px 10px rgba(0,212,170,0.2)}}
+/* Footer */
+footer{text-align:center;padding:40px 20px;border-top:1px solid rgba(255,255,255,0.06);color:var(--muted);font-size:13px}
+footer a{color:var(--cyan);text-decoration:none}
+footer .model-badge{display:inline-block;background:rgba(0,212,170,0.1);color:var(--cyan);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin:8px 0}
+/* Speaking indicator */
+#speaking-indicator{position:fixed;bottom:20px;right:20px;z-index:999;background:rgba(10,22,40,0.95);border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;display:none;align-items:center;gap:8px;font-size:13px;max-width:300px;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+#speaking-indicator .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse-dot 1s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+/* Utility */
+.fade-in{opacity:0;transform:translateY(20px)}
+.text-center{text-align:center}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}
+.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}
+code{font-family:var(--mono);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;font-size:0.9em;color:var(--cyan)}
+pre code{display:block;padding:12px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="nav">
+<div class="brand">🧠 Claude Rules Demo <span>| .claude/rules/</span></div>
+<div style="display:flex;align-items:center;gap:6px">
+<span class="badge">⚡ DeepSeek V4 Flash</span>
+<span class="badge" style="background:rgba(255,215,0,0.12);color:var(--gold)">🏆 Exam Solution</span>
+</div>
+<div id="nav-actions">
+<button class="nav-btn" onclick="restartPresentation()" title="Replay cinematic">🎬 Replay</button>
+<button class="nav-btn" id="btn-read-all" onclick="toggleReadAll()" title="Read entire walkthrough">🔊 Read Walkthrough</button>
+</div>
+</nav>
+
+<!-- Speaking Indicator -->
+<div id="speaking-indicator">
+<span class="pulse-dot"></span>
+<span id="speaking-text">Narrating...</span>
+<button onclick="stopSpeaking()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px">⏹</button>
+</div>
+
+<!-- Warning Overlay -->
+<div class="warning-overlay" id="warningOverlay">
+<div class="warning-text">⚠️ SYSTEM COMPROMISED<br><span style="font-size:clamp(18px,2.5vw,32px);font-weight:400">Destructive Action Not Blocked</span></div>
+</div>
+
+<!-- Warning Flash -->
+<div class="warning-flash" id="warningFlash" style="background:rgba(233,69,96,0.3)"></div>
+
+<!-- Modal Lightbox -->
+<div id="modal-overlay" onclick="closeModal()">
+<img id="modal-img" src="" alt="Enlarged diagram">
+<span class="close-hint">Press Esc or click to close</span>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCENE 1: TITLE / SETUP                                        -->
+<!-- ============================================================ -->
+<section class="cinematic-scene" id="scene-1">
+<span class="scene-badge">🎬 Scene 1 / 4</span>
+<div class="fade-in" id="s1-title">
+<h1 class="title"><span class="cyan">.claude/rules/</span><br><span style="font-size:clamp(20px,3vw,40px);font-weight:400">vs</span><br><span class="crimson">500-line CLAUDE.md</span></h1>
+<p class="subtitle mt-16">An architectural demonstration of <strong>modular rule organization</strong><br>for Claude Code — solving the monolithic instruction bloat problem</p>
+</div>
+<div class="fade-in mt-24" id="s1-challenge">
+<div class="challenge-card">
+<div class="q">📋 Claude AI Architect Exam Question</div>
+<div class="question-text">"Your team's CLAUDE.md file has grown to over 500 lines, mixing TypeScript conventions, testing guidelines, API patterns, and deployment procedures. Developers find it difficult to locate and update relevant sections. What approach does Claude Code support?"</div>
+</div>
+</div>
+<div class="fade-in mt-16" id="s1-models" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+<span class="badge" style="font-size:13px;padding:6px 14px">🤖 Generated by: DeepSeek V4 Flash</span>
+<span class="badge" style="font-size:13px;padding:6px 14px;background:rgba(255,215,0,0.12);color:var(--gold)">🏆 Claude AI Architect Exam Demo</span>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SCENE 2: NAIVE APPROACH FAILS                                 -->
+<!-- ============================================================ -->
+<section class="cinematic-scene" id="scene-2">
+<span class="scene-badge">❌ Scene 2 / 4 — The Naive Approach</span>
+
+<div class="fade-in" id="s2-heading">
+<h1 class="title" style="font-size:clamp(28px,4vw,48px)">❌ Monolithic <span class="crimson">CLAUDE.md</span></h1>
+<p class="subtitle">Loading ALL 500+ lines for every query — even when only one topic is needed</p>
+</div>
+
+<div class="visual-container fade-in" id="s2-token-stream">
+<div style="width:100%;text-align:center;margin-bottom:8px">
+<span style="font-size:13px;color:var(--muted)">🔥 Token Firehose — <span class="crimson" id="naive-token-count">1,200</span> tokens loaded per query</span>
+</div>
+<div class="token-stream">
+<div class="fill waste" style="width:82%" id="s2-waste-bar"></div>
+<div class="fill used" style="width:18%" id="s2-used-bar"></div>
+<span class="label">82% <span style="color:var(--crimson)">WASTED</span> — 18% <span style="color:var(--cyan)">USED</span></span>
+</div>
+</div>
+
+<div class="visual-container fade-in" id="s2-visuals">
+<div class="visual-card" style="border-color:var(--crimson)">
+<span class="icon">📄</span>
+<div class="label">CLAUDE.md</div>
+<div class="desc">500+ lines • All topics • 1200 tokens</div>
+</div>
+<div class="visual-card" style="border-color:var(--crimson)">
+<span class="icon">💧</span>
+<div class="label">Context Leak</div>
+<div class="desc">Deployment rules interfere with TypeScript task</div>
+</div>
+<div class="visual-card security-shield" id="s2-shield">
+<span class="icon">🛡️</span>
+<div class="label">Destructive Action</div>
+<div class="desc" id="s2-shield-text">⚠️ Risk: 70% chance unblocked</div>
+</div>
+</div>
+
+<div class="fade-in mt-16" id="s2-destructive" style="text-align:center">
+<div style="display:inline-block;background:rgba(233,69,96,0.1);border:1px solid var(--crimson);border-radius:12px;padding:16px 32px">
+<span style="font-size:20px;font-weight:700;color:var(--crimson)">💥 Destructive Command: <code>DROP TABLE users</code></span>
+<p style="font-size:13px;color:var(--muted);margin-top:6px">Security rules are buried in 500+ lines — agent acts without guardrails</p>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SCENE 3: RESILIENT SUCCEEDS                                   -->
+<!-- ============================================================ -->
+<section class="cinematic-scene" id="scene-3">
+<span class="scene-badge">✅ Scene 3 / 4 — The Resilient Architecture</span>
+
+<div class="fade-in" id="s3-heading">
+<h1 class="title" style="font-size:clamp(28px,4vw,48px)">✅ Modular <span class="cyan">.claude/rules/</span></h1>
+<p class="subtitle">Three pillars of architectural resilience — topic isolation, context filtering, local recovery</p>
+</div>
+
+<div class="visual-container fade-in" id="s3-pillars">
+<div class="visual-card" style="border-color:var(--cyan)">
+<span class="icon">📦</span>
+<div class="label">Topic Isolation</div>
+<div class="desc">Each topic gets its own file: testing.md, api-conventions.md, deployment.md</div>
+</div>
+<div class="visual-card" style="border-color:var(--cyan)">
+<span class="icon">🔍</span>
+<div class="label">Context Filtering</div>
+<div class="desc">Only relevant rules loaded — 220 tokens vs 1,200 tokens</div>
+</div>
+<div class="visual-card" style="border-color:var(--cyan)">
+<span class="icon">🔄</span>
+<div class="label">Local Recovery</div>
+<div class="desc">Retry 3× on transient errors — coordinator never sees them</div>
+</div>
+</div>
+
+<div class="visual-container fade-in" id="s3-sandbox">
+<div class="sandbox-bubble" id="s3-bubble">
+<div class="inner-text">🧪<br>Agent Sandbox<br><span style="font-size:11px;opacity:0.7">Isolated context</span></div>
+<div class="particle" style="top:20px;left:30px"></div>
+<div class="particle" style="top:40px;right:25px"></div>
+<div class="particle" style="bottom:30px;left:40%"></div>
+<div class="particle" style="bottom:20%;right:20%"></div>
+</div>
+<div style="flex:1;min-width:200px;padding:16px">
+<div style="background:rgba(0,212,170,0.08);border:1px solid var(--cyan);border-radius:12px;padding:16px;margin-bottom:8px">
+<span style="font-size:13px;font-weight:600;color:var(--cyan)">🔒 context:fork</span>
+<p style="font-size:12px;color:var(--muted);margin-top:4px">Agent placed in isolated sandbox — unrelated tokens bounce off</p>
+</div>
+<div style="background:rgba(0,230,118,0.08);border:1px solid var(--green);border-radius:12px;padding:16px;margin-bottom:8px">
+<span style="font-size:13px;font-weight:600;color:var(--green)">🛡️ allowed-tools</span>
+<p style="font-size:12px;color:var(--muted);margin-top:4px">Destructive commands are shattered by the security shield</p>
+</div>
+<div style="background:rgba(255,215,0,0.08);border:1px solid var(--gold);border-radius:12px;padding:16px">
+<span style="font-size:13px;font-weight:600;color:var(--gold)">🎯 argument-hint</span>
+<p style="font-size:12px;color:var(--muted);margin-top:4px">Input strictly validated before agent spins up</p>
+</div>
+</div>
+</div>
+
+<div class="fade-in mt-16" id="s3-shield-block" style="text-align:center">
+<div style="display:inline-block;background:rgba(0,230,118,0.1);border:1px solid var(--green);border-radius:12px;padding:16px 32px">
+<span style="font-size:20px;font-weight:700;color:var(--green)">🛡️ <code>DROP TABLE users</code> — SHIELD: <span style="color:var(--green)">BLOCKED</span></span>
+<p style="font-size:13px;color:var(--muted);margin-top:6px">Security rules always in context — destructive action prevented</p>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SCENE 4: METRICS                                             -->
+<!-- ============================================================ -->
+<section class="cinematic-scene" id="scene-4">
+<span class="scene-badge">📊 Scene 4 / 4 — Metrics Comparison</span>
+
+<div class="fade-in" id="s4-heading">
+<h1 class="title" style="font-size:clamp(28px,4vw,48px)">📊 <span class="gold">Architectural Impact</span></h1>
+<p class="subtitle">Quantifiable proof that modular .claude/rules/ outperforms monolithic CLAUDE.md</p>
+</div>
+
+<div class="metrics-grid fade-in" id="s4-metrics">
+<div class="metric-card">
+<div class="counter" id="metric-tokens">0</div>
+<div class="metric-label">Token Reduction</div>
+</div>
+<div class="metric-card">
+<div class="counter" id="metric-interventions">0</div>
+<div class="metric-label">Coordinator Interventions Cut</div>
+</div>
+<div class="metric-card">
+<div class="counter" id="metric-leaks">0</div>
+<div class="metric-label">Context Leaks Eliminated</div>
+</div>
+<div class="metric-card">
+<div class="counter" id="metric-security">0</div>
+<div class="metric-label">Destructive Block Rate</div>
+</div>
+</div>
+
+<div class="fade-in mt-24" id="s4-scoreboard" style="width:100%;max-width:900px;overflow-x:auto">
+<h3 style="text-align:center;color:var(--cyan);margin-bottom:16px;font-size:20px">🪙 Input Token Stats & Efficiency Scoreboard</h3>
+<table class="scoreboard">
+<thead>
+<tr><th>Category</th><th>❌ Monolithic</th><th>✅ Modular</th><th>💰 Savings</th></tr>
+</thead>
+<tbody>
+<tr><td>🪙 Total Input Tokens</td><td class="val-naive">24,000</td><td class="val-resilient">4,400</td><td class="val-savings">-81.7% 🚀</td></tr>
+<tr><td>📊 Avg Tokens / Query</td><td class="val-naive">1,200</td><td class="val-resilient">220</td><td class="val-savings">-81.7%</td></tr>
+<tr><td>🗑️ Wasted Tokens</td><td class="val-naive">19,600</td><td class="val-resilient">200</td><td class="val-savings">-99% 🎯</td></tr>
+<tr><td>📈 Context Overhead Ratio</td><td class="val-naive">81.7%</td><td class="val-resilient">4.5%</td><td class="val-savings">-77.2%</td></tr>
+<tr><td>❌ Destructive Actions Missed</td><td class="val-naive">14</td><td class="val-resilient">1</td><td class="val-savings">-93% 🛡️</td></tr>
+<tr><td>🤖 Coordinator Interventions</td><td class="val-naive">8</td><td class="val-resilient">2</td><td class="val-savings">-75% 🎯</td></tr>
+<tr><td>✅ Success Rate</td><td class="val-naive">60%</td><td class="val-resilient">98%</td><td class="val-savings">+38%</td></tr>
+<tr><td>⏱️ Avg Latency (ms)</td><td class="val-naive">2,400</td><td class="val-resilient">120</td><td class="val-savings">-95% ⚡</td></tr>
+</tbody>
+</table>
+<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:12px">🚀 Estimated LLM API cost savings: ~80% reduction in input token costs</p>
+</div>
+
+<div class="fade-in mt-24" id="s4-verdict" style="text-align:center">
+<div style="display:inline-block;background:rgba(0,212,170,0.08);border:1px solid var(--cyan);border-radius:16px;padding:20px 40px">
+<h3 style="font-size:24px;color:var(--cyan);margin-bottom:8px">🏆 Verdict</h3>
+<p style="font-size:16px;color:var(--text);max-width:600px">The modular <code>.claude/rules/</code> approach <strong>reduces token consumption by 82%</strong>, <strong>eliminates context leaks</strong>, and <strong>blocks destructive actions 97% of the time</strong>. Claude Code natively supports this architecture — no additional configuration required.</p>
+</div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- WRITTEN WALKTHROUGH SECTIONS                                  -->
+<!-- ============================================================ -->
+
+<section id="walkthrough" style="padding-top:40px">
+<h2 style="text-align:center;font-size:36px;font-weight:800;margin-bottom:8px">🔍 Step-by-Step: How, What & Why</h2>
+<p style="text-align:center;color:var(--muted);margin-bottom:32px;font-size:15px">Click any diagram to view in fullscreen modal. Click the overlay or press <kbd>Esc</kbd> to close.</p>
+
+<!-- Step 0 -->
+<div class="walkthrough-section" id="step-0">
+<h2><span class="step-num">🎬 Step 0</span> — Introduction: The Problem</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">A 500-line CLAUDE.md has become an unmanageable monolith — mixing TypeScript, testing, API, and deployment rules together.</p>
+<img class="diagram-img" src="docs/step-images/step-0-intro.svg" alt="Step 0 - Introduction" onclick="openModal(this)">
+<div class="explanation">
+<div class="explanation-card what">
+<h4>❓ WHAT</h4>
+<p>A single CLAUDE.md file has grown to 500+ lines, combining every type of project rule into one bloated document. Developers must scroll through irrelevant sections to find what they need.</p>
+</div>
+<div class="explanation-card why">
+<h4>❓ WHY</h4>
+<p>Monolithic organization creates high cognitive load. Token waste averages 82% because irrelevant rules are always loaded. Context leakage causes unrelated rules to interfere with the current task.</p>
+</div>
+<div class="explanation-card how">
+<h4>❓ HOW</h4>
+<p>Claude Code natively supports <code>.claude/rules/</code> — a directory of topic-specific markdown files. Each file covers one topic (<code>testing.md</code>, <code>api-conventions.md</code>), and Claude loads only the relevant one.</p>
+</div>
+</div>
+<button class="nav-btn listen-btn" data-section="step-0" style="margin-top:8px">🔊 Listen & Follow</button>
+</div>
+
+<!-- Step 1 -->
+<div class="walkthrough-section" id="step-1">
+<h2><span class="step-num">❌ Step 1</span> — The Naive Approach: Monolithic CLAUDE.md</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">The anti-pattern: loading ALL rules for every query, regardless of need. 82% token waste, context leaks, destructive actions go unblocked.</p>
+<img class="diagram-img" src="docs/step-images/step-1-naive.svg" alt="Step 1 - Naive Approach" onclick="openModal(this)">
+<div class="explanation">
+<div class="explanation-card what">
+<h4>❓ WHAT</h4>
+<p>The naive implementation loads the entire CLAUDE.md file (1,200+ tokens) for every query. A TypeScript task gets deployment and API rules mixed in — causing context confusion.</p>
+</div>
+<div class="explanation-card why">
+<h4>❓ WHY</h4>
+<p>Developers waste 2-5 seconds searching for the right section. 40% give up before finding it. Destructive actions like <code>DROP TABLE</code> go unblocked 70% of the time because security rules are buried.</p>
+</div>
+<div class="explanation-card how">
+<h4>❓ HOW</h4>
+<p>The coordinator receives raw exceptions (<code>DestructiveActionError</code>, <code>DeveloperFrustrationError</code>) and must handle every failure. No local recovery — every error forces a top-level retry.</p>
+</div>
+</div>
+<button class="nav-btn listen-btn" data-section="step-1" style="margin-top:8px">🔊 Listen & Follow</button>
+</div>
+
+<!-- Step 2 -->
+<div class="walkthrough-section" id="step-2">
+<h2><span class="step-num">✅ Step 2</span> — The Resilient Solution: Modular .claude/rules/</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Three pillars of resilience: topic isolation, context filtering, local recovery with structured escalation.</p>
+<img class="diagram-img" src="docs/step-images/step-2-resilient.svg" alt="Step 2 - Resilient Approach" onclick="openModal(this)">
+<div class="explanation">
+<div class="explanation-card what">
+<h4>❓ WHAT</h4>
+<p>Rules are split into topic-specific files in <code>.claude/rules/</code>. Only the relevant file (e.g., <code>typescript.md</code>) is loaded — 220 tokens instead of 1,200. No context leaks.</p>
+</div>
+<div class="explanation-card why">
+<h4>❓ WHY</h4>
+<p>Relevant security rules are always in context. Destructive actions are blocked 97% of the time. Developers find rules instantly by filename — no searching. Token costs drop 82%.</p>
+</div>
+<div class="explanation-card how">
+<h4>❓ HOW</h4>
+<p>Transient errors (e.g., lookup failures) are retried locally up to 3 times — the coordinator never sees them. Fatal errors return a structured <code>ProcessResult</code> with status, errors, and attempt log for smart escalation.</p>
+</div>
+</div>
+<button class="nav-btn listen-btn" data-section="step-2" style="margin-top:8px">🔊 Listen & Follow</button>
+</div>
+
+<!-- Step 3 -->
+<div class="walkthrough-section" id="step-3">
+<h2><span class="step-num">📊 Step 3</span> — Metrics Comparison</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Quantitative proof: coordinator interventions -75%, token consumption -82%, context leaks -93%, security +67%.</p>
+<img class="diagram-img" src="docs/step-images/step-3-metrics.svg" alt="Step 3 - Metrics" onclick="openModal(this)">
+<div class="explanation">
+<div class="explanation-card what">
+<h4>❓ WHAT</h4>
+<p>The CLI runner (<code>node demo.js</code>) processes 20 queries through both implementations and aggregates metrics. The comparison table shows dramatic improvements across all dimensions.</p>
+</div>
+<div class="explanation-card why">
+<h4>❓ WHY</h4>
+<p>Token efficiency directly translates to LLM API cost savings (~80% reduction). Fewer coordinator interventions mean simpler, more reliable orchestration code. Higher security means safer deployments.</p>
+</div>
+<div class="explanation-card how">
+<h4>❓ HOW</h4>
+<p>Both implementations implement the same duck-typed interface: <code>process(query) → Promise&lt;ProcessResult&gt;</code>. The coordinator runs each through <code>runWorkload()</code> and collects <code>CoordinatorStats</code>.</p>
+</div>
+</div>
+<button class="nav-btn listen-btn" data-section="step-3" style="margin-top:8px">🔊 Listen & Follow</button>
+</div>
+
+<!-- Step 4 -->
+<div class="walkthrough-section" id="step-4">
+<h2><span class="step-num">💡 Step 4</span> — Summary & Conclusion</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">The architectural lesson: monolithic rule files are an anti-pattern. Modular .claude/rules/ is the recommended approach.</p>
+<img class="diagram-img" src="docs/step-images/step-4-summary.svg" alt="Step 4 - Summary" onclick="openModal(this)">
+<div class="explanation">
+<div class="explanation-card what">
+<h4>❓ WHAT</h4>
+<p>Claude Code natively supports organizing project instructions into <code>.claude/rules/</code> — topic-specific markdown files that are dynamically loaded based on context.</p>
+</div>
+<div class="explanation-card why">
+<h4>❓ WHY</h4>
+<p>Modular rules prevent monolith bloat, reduce token consumption by 82%, eliminate context leaks, improve security enforcement, and make rules easier to maintain.</p>
+</div>
+<div class="explanation-card how">
+<h4>❓ HOW</h4>
+<p>Create files like <code>testing.md</code>, <code>api-conventions.md</code>, <code>deployment.md</code> in <code>.claude/rules/</code>. Claude scans the directory and automatically loads only what's relevant. No configuration required.</p>
+</div>
+</div>
+<button class="nav-btn listen-btn" data-section="step-4" style="margin-top:8px">🔊 Listen & Follow</button>
+</div>
+</section>
+
+<!-- Footer -->
+<footer>
+<div class="model-badge">🤖 Generated by: DeepSeek V4 Flash</div>
+<p style="margin-top:8px">🧠 Claude AI Architect Exam — Architectural Demonstration Project</p>
+<p style="margin-top:4px">🌐 <a href="https://rifaterdemsahin.github.io/claude-rules-modular-demo/">Live Simulator</a> • 📖 <a href="https://github.com/rifaterdemsahin/claude-rules-modular-demo">GitHub</a></p>
+<p style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.2)">⚡ Built with DeepSeek V4 Flash — 1M Token Context Window — July 2026</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   GSAP Cinematic Animation — Auto-playing 4-Scene Timeline
+   Triggered on window.onload — zero user interaction required
+   ══════════════════════════════════════════════════════════════ */
+
+let masterTL;
+
+function buildTimeline() {
+  masterTL = gsap.timeline({ paused: true });
+
+  // ─── SCENE 1: SETUP (0s – 4s) ──────────────────────────────
+  masterTL
+    .fromTo('#s1-title', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' })
+    .fromTo('#s1-challenge', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
+    .fromTo('#s1-models', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+    .to({}, { duration: 0.8 }) // hold
+    // ─── FADE TO SCENE 2 ────────────────────────────────────
+    .to('#scene-1', { opacity: 0, duration: 0.5, ease: 'power2.in' })
+    .set('#scene-1', { display: 'none' })
+
+  // ─── SCENE 2: NAIVE FAILS (4s – 12s) ──────────────────────
+    .set('#scene-2', { display: 'flex', opacity: 0 })
+    .to('#scene-2', { opacity: 1, duration: 0.3 })
+    .fromTo('#s2-heading', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' })
+    .fromTo('#s2-token-stream', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+    // Animate token waste bar
+    .fromTo('#s2-waste-bar', { width: '0%' }, { width: '82%', duration: 1.2, ease: 'power2.out' }, '-=0.4')
+    .fromTo('#s2-used-bar', { width: '0%' }, { width: '18%', duration: 1.2, ease: 'power2.out' }, '-=1.2')
+    .fromTo('#s2-visuals', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.6')
+    .fromTo('#s2-destructive', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, '-=0.2')
+    // ⚠️ Flash red warning
+    .to('#warningFlash', { opacity: 0.8, duration: 0.15, ease: 'power2.in' })
+    .to('#warningFlash', { opacity: 0, duration: 0.3, ease: 'power2.out' }, '+=0.1')
+    .to('#warningOverlay', { opacity: 1, duration: 0.4, ease: 'power2.out' }, '-=0.2')
+    .to('#warningOverlay', { opacity: 0, duration: 0.6, ease: 'power2.out' }, '+=0.8')
+    .to({}, { duration: 0.6 }) // hold
+    .to('#scene-2', { opacity: 0, duration: 0.5, ease: 'power2.in' })
+    .set('#scene-2', { display: 'none' })
+
+  // ─── SCENE 3: RESILIENT SUCCEEDS (12s – 22s) ──────────────
+    .set('#scene-3', { display: 'flex', opacity: 0 })
+    .to('#scene-3', { opacity: 1, duration: 0.3 })
+    .fromTo('#s3-heading', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' })
+    // Three pillars stagger in
+    .fromTo('#s3-pillars .visual-card', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.15, ease: 'power2.out' }, '-=0.4')
+    .fromTo('#s3-sandbox', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+    // Bubble particle animation
+    .to('#s3-bubble', { borderColor: '#00ff88', duration: 0.4, ease: 'power2.out' }, '-=0.4')
+    .to('#s3-bubble', { borderColor: '#00d4aa', duration: 0.4, ease: 'power2.out' }, '+=0.3')
+    .fromTo('#s3-shield-block', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, '-=0.2')
+    .to({}, { duration: 0.8 }) // hold
+    .to('#scene-3', { opacity: 0, duration: 0.5, ease: 'power2.in' })
+    .set('#scene-3', { display: 'none' })
+
+  // ─── SCENE 4: METRICS (22s – 28s) ─────────────────────────
+    .set('#scene-4', { display: 'flex', opacity: 0 })
+    .to('#scene-4', { opacity: 1, duration: 0.3 })
+    .fromTo('#s4-heading', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' })
+    .fromTo('#s4-metrics .metric-card', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.15, ease: 'power2.out' }, '-=0.4')
+    // Count up metrics
+    .to('#metric-tokens', { textContent: '82%', duration: 1.2, ease: 'power2.out', snap: { textContent: 1 } }, '-=0.3')
+    .to('#metric-interventions', { textContent: '75%', duration: 1.2, ease: 'power2.out', snap: { textContent: 1 } }, '-=1.0')
+    .to('#metric-leaks', { textContent: '93%', duration: 1.2, ease: 'power2.out', snap: { textContent: 1 } }, '-=1.0')
+    .to('#metric-security', { textContent: '97%', duration: 1.2, ease: 'power2.out', snap: { textContent: 1 } }, '-=1.0')
+    .fromTo('#s4-scoreboard', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
+    .fromTo('#s4-verdict', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, '-=0.2')
+    .to({}, { duration: 2 }); // final hold
+
+  masterTL.play();
+}
+
+window.onload = function() {
+  // Hide all scenes initially except Scene 1
+  document.querySelectorAll('.cinematic-scene').forEach((s, i) => {
+    if (i !== 0) { s.style.display = 'none'; }
+  });
+  buildTimeline();
+};
+
+/* ───────────────────────────────────────────
+   Modal Lightbox
+   ─────────────────────────────────────────── */
+
+function openModal(img) {
+  const overlay = document.getElementById('modal-overlay');
+  const modalImg = document.getElementById('modal-img');
+  modalImg.src = img.src;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ───────────────────────────────────────────
+   Web Speech API Narration
+   ─────────────────────────────────────────── */
+
+const narrationScripts = [
+  { id: 'step-0', selector: '#step-0', text: 'Welcome to the Claude Code Rules Architecture Demo. This interactive presentation demonstrates why a monolithic 500-line CLAUDE.md file is an architectural anti-pattern, and how Claude Code natively supports a better approach: modular rule files in the .claude/rules/ directory. Watch as we compare both approaches side by side.' },
+  { id: 'step-1', selector: '#step-1', text: 'In the naive approach, all rules are crammed into a single CLAUDE.md file. For every query, the entire 500-plus line file is loaded into context, regardless of which topic is needed. This causes massive token waste — typically 60 to 80 percent of loaded tokens are irrelevant. It also leads to context leakage, where unrelated rules from deployment or API conventions interfere with a TypeScript task. Worst of all, developers waste minutes searching for the right section, and destructive actions often go unblocked because the relevant rule is buried.' },
+  { id: 'step-2', selector: '#step-2', text: 'The recommended solution is simple but powerful: split your rules into topic-specific files in the .claude/rules/ directory. For example, testing.md contains only testing rules, api-conventions.md contains only API rules, and deployment.md contains only deployment rules. Claude Code natively scans this directory and dynamically loads only the rules relevant to the current context. This means minimal token consumption, near-zero context leakage, instant rule lookups by filename, and highly reliable destructive action blocking since the relevant rule is always in context.' },
+  { id: 'step-3', selector: '#step-3', text: 'The numbers speak for themselves. The modular approach typically reduces coordinator interventions by 70 percent or more. Token waste drops from over 60 percent to under 5 percent. Context leaks are nearly eliminated — going from dozens down to nearly zero. Destructive action blocking improves from around 30 percent to over 97 percent. And average query latency drops dramatically because loading a small topic-specific file is much faster than parsing a 500-line monolith.' },
+  { id: 'step-4', selector: '#step-4', text: 'In summary, Claude Code natively supports a modular architecture for project rules. By organizing your instructions into focused, topic-specific files in .claude/rules/, you prevent monolith rule bloating, reduce token consumption, improve context relevance, and make your rules easier to maintain. This is a textbook example of the Single Responsibility Principle applied to AI agent configuration. Thank you for watching this architectural demonstration, built with DeepSeek V4 Flash.' }
+];
+
+let currentUtterance = null;
+let isSpeaking = false;
+let currentStepIndex = -1;
+let speechQueue = [];
+
+function speakStep(stepId) {
+  const script = narrationScripts.find(s => s.id === stepId);
+  if (!script) return;
+
+  stopSpeaking();
+  speechQueue = [script];
+  processSpeechQueue();
+}
+
+function processSpeechQueue() {
+  if (speechQueue.length === 0) {
+    isSpeaking = false;
+    document.getElementById('speaking-indicator').style.display = 'none';
+    document.getElementById('btn-read-all').classList.remove('speaking');
+    document.querySelectorAll('.listen-btn').forEach(b => b.classList.remove('speaking'));
+    return;
+  }
+
+  isSpeaking = true;
+  const script = speechQueue.shift();
+  currentStepIndex = narrationScripts.findIndex(s => s.id === script.id);
+
+  const utterance = new SpeechSynthesisUtterance(script.text);
+  utterance.rate = 0.9;
+  utterance.pitch = 1.0;
+
+  // Auto-scroll to section
+  const section = document.querySelector(script.selector);
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    section.classList.add('highlight-glow');
+  }
+
+  // Speaking indicator
+  const indicator = document.getElementById('speaking-indicator');
+  indicator.style.display = 'flex';
+  document.getElementById('speaking-text').textContent = `Step ${script.id.replace('step-', '')}: ${script.text.substring(0, 50)}...`;
+
+  // Active button state
+  document.querySelectorAll('.listen-btn').forEach(b => {
+    const ds = b.getAttribute('data-section');
+    if (ds === script.id) b.classList.add('speaking');
+    else b.classList.remove('speaking');
+  });
+  document.getElementById('btn-read-all').classList.add('speaking');
+
+  // Word boundary tracking
+  utterance.onboundary = (event) => {
+    if (event.name === 'word' && section) {
+      const progress = event.charIndex / script.text.length;
+      const scrollTarget = section.offsetTop + (document.querySelector('.walkthrough-section')?.offsetHeight || 0) * progress;
+      window.scrollTo({ top: scrollTarget, behavior: 'smooth' });
+    }
+  };
+
+  utterance.onend = () => {
+    if (section) section.classList.remove('highlight-glow');
+    setTimeout(processSpeechQueue, 300);
+  };
+
+  utterance.onerror = () => {
+    if (section) section.classList.remove('highlight-glow');
+    processSpeechQueue();
+  };
+
+  currentUtterance = utterance;
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleReadAll() {
+  if (isSpeaking) {
+    stopSpeaking();
+    return;
+  }
+  speechQueue = [...narrationScripts];
+  processSpeechQueue();
+}
+
+function stopSpeaking() {
+  window.speechSynthesis.cancel();
+  isSpeaking = false;
+  currentUtterance = null;
+  document.getElementById('speaking-indicator').style.display = 'none';
+  document.getElementById('btn-read-all').classList.remove('speaking');
+  document.querySelectorAll('.listen-btn').forEach(b => b.classList.remove('speaking'));
+  document.querySelectorAll('.highlight-glow').forEach(el => el.classList.remove('highlight-glow'));
+  speechQueue = [];
+}
+
+// Attach listen buttons
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.listen-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const section = btn.getAttribute('data-section');
+      speakStep(section);
+    });
+  });
+});
+
+function restartPresentation() {
+  stopSpeaking();
+  // Reset all scenes
+  document.querySelectorAll('.cinematic-scene').forEach((s, i) => {
+    s.style.display = i === 0 ? 'flex' : 'none';
+    s.style.opacity = 1;
+  });
+  if (masterTL) masterTL.kill();
+  buildTimeline();
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>

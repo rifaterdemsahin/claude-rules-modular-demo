@@ -1,0 +1,6 @@
+# Allow all crawlers to index the site
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://rifaterdemsahin.github.io/claude-rules-modular-demo/sitemap.xml

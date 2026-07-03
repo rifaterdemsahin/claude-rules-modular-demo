@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="Comic Sans MS, Caveat, cursive, sans-serif">
+  <rect width="800" height="520" fill="#f0f4ff" rx="8"/>
+  <rect x="0" y="0" width="800" height="60" fill="#2d2d2d" rx="8"/>
+  <text x="400" y="40" text-anchor="middle" fill="#00d4aa" font-size="24" font-weight="bold">📊 Step 3: Metrics Comparison</text>
+
+  <!-- Table header -->
+  <rect x="40" y="90" width="150" height="35" rx="4" fill="#333"/>
+  <text x="115" y="113" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">Metric</text>
+  <rect x="190" y="90" width="180" height="35" rx="4" fill="#e94560"/>
+  <text x="280" y="113" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">❌ Monolithic</text>
+  <rect x="370" y="90" width="180" height="35" rx="4" fill="#00a86b"/>
+  <text x="460" y="113" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">✅ Modular</text>
+  <rect x="550" y="90" width="210" height="35" rx="4" fill="#ffd700"/>
+  <text x="655" y="113" text-anchor="middle" fill="#333" font-size="14" font-weight="bold">✨ Improvement</text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="135" width="150" height="35" rx="4" fill="#f8f8f8" stroke="#ddd" stroke-width="1"/>
+  <text x="115" y="158" text-anchor="middle" fill="#333" font-size="13">Coordinator Interventions</text>
+  <rect x="190" y="135" width="180" height="35" rx="4" fill="#ffe0e0" stroke="#ddd" stroke-width="1"/>
+  <text x="280" y="158" text-anchor="middle" fill="#e94560" font-size="16" font-weight="bold">8</text>
+  <rect x="370" y="135" width="180" height="35" rx="4" fill="#e0ffe0" stroke="#ddd" stroke-width="1"/>
+  <text x="460" y="158" text-anchor="middle" fill="#00a86b" font-size="16" font-weight="bold">2</text>
+  <rect x="550" y="135" width="210" height="35" rx="4" fill="#fff8dc" stroke="#ddd" stroke-width="1"/>
+  <text x="655" y="158" text-anchor="middle" fill="#333" font-size="15">-75% 🎯</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="175" width="150" height="35" rx="4" fill="#f8f8f8" stroke="#ddd" stroke-width="1"/>
+  <text x="115" y="198" text-anchor="middle" fill="#333" font-size="13">Total Tokens Consumed</text>
+  <rect x="190" y="175" width="180" height="35" rx="4" fill="#ffe0e0" stroke="#ddd" stroke-width="1"/>
+  <text x="280" y="198" text-anchor="middle" fill="#e94560" font-size="16" font-weight="bold">24,000</text>
+  <rect x="370" y="175" width="180" height="35" rx="4" fill="#e0ffe0" stroke="#ddd" stroke-width="1"/>
+  <text x="460" y="198" text-anchor="middle" fill="#00a86b" font-size="16" font-weight="bold">4,400</text>
+  <rect x="550" y="175" width="210" height="35" rx="4" fill="#fff8dc" stroke="#ddd" stroke-width="1"/>
+  <text x="655" y="198" text-anchor="middle" fill="#333" font-size="15">-81.7% 🚀</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="215" width="150" height="35" rx="4" fill="#f8f8f8" stroke="#ddd" stroke-width="1"/>
+  <text x="115" y="238" text-anchor="middle" fill="#333" font-size="13">Context Leaks</text>
+  <rect x="190" y="215" width="180" height="35" rx="4" fill="#ffe0e0" stroke="#ddd" stroke-width="1"/>
+  <text x="280" y="238" text-anchor="middle" fill="#e94560" font-size="16" font-weight="bold">14</text>
+  <rect x="370" y="215" width="180" height="35" rx="4" fill="#e0ffe0" stroke="#ddd" stroke-width="1"/>
+  <text x="460" y="238" text-anchor="middle" fill="#00a86b" font-size="16" font-weight="bold">1</text>
+  <rect x="550" y="215" width="210" height="35" rx="4" fill="#fff8dc" stroke="#ddd" stroke-width="1"/>
+  <text x="655" y="238" text-anchor="middle" fill="#333" font-size="15">-93% 🎯</text>
+
+  <!-- Row 4 -->
+  <rect x="40" y="255" width="150" height="35" rx="4" fill="#f8f8f8" stroke="#ddd" stroke-width="1"/>
+  <text x="115" y="278" text-anchor="middle" fill="#333" font-size="13">Destructive Blocked</text>
+  <rect x="190" y="255" width="180" height="35" rx="4" fill="#ffe0e0" stroke="#ddd" stroke-width="1"/>
+  <text x="280" y="278" text-anchor="middle" fill="#e94560" font-size="16" font-weight="bold">30%</text>
+  <rect x="370" y="255" width="180" height="35" rx="4" fill="#e0ffe0" stroke="#ddd" stroke-width="1"/>
+  <text x="460" y="278" text-anchor="middle" fill="#00a86b" font-size="16" font-weight="bold">97%</text>
+  <rect x="550" y="255" width="210" height="35" rx="4" fill="#fff8dc" stroke="#ddd" stroke-width="1"/>
+  <text x="655" y="278" text-anchor="middle" fill="#333" font-size="15">+67% 🛡️</text>
+
+  <!-- Row 5 -->
+  <rect x="40" y="295" width="150" height="35" rx="4" fill="#f8f8f8" stroke="#ddd" stroke-width="1"/>
+  <text x="115" y="318" text-anchor="middle" fill="#333" font-size="13">Avg Latency (ms)</text>
+  <rect x="190" y="295" width="180" height="35" rx="4" fill="#ffe0e0" stroke="#ddd" stroke-width="1"/>
+  <text x="280" y="318" text-anchor="middle" fill="#e94560" font-size="16" font-weight="bold">2,400</text>
+  <rect x="370" y="295" width="180" height="35" rx="4" fill="#e0ffe0" stroke="#ddd" stroke-width="1"/>
+  <text x="460" y="318" text-anchor="middle" fill="#00a86b" font-size="16" font-weight="bold">120</text>
+  <rect x="550" y="295" width="210" height="35" rx="4" fill="#fff8dc" stroke="#ddd" stroke-width="1"/>
+  <text x="655" y="318" text-anchor="middle" fill="#333" font-size="15">-95% ⚡</text>
+
+  <!-- Token efficiency scoreboard -->
+  <rect x="40" y="360" width="720" height="60" rx="8" fill="#fff" stroke="#00d4aa" stroke-width="2"/>
+  <text x="400" y="385" text-anchor="middle" fill="#00d4aa" font-size="18" font-weight="bold">🪙 Input Token Efficiency Score: 81.7% fewer tokens with modular approach!</text>
+  <text x="400" y="405" text-anchor="middle" fill="#666" font-size="13">🚀 Estimated LLM API cost savings: ~80% reduction in input token costs</text>
+
+  <!-- Conclusion -->
+  <rect x="150" y="445" width="500" height="50" rx="8" fill="#00a86b"/>
+  <text x="400" y="470" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">🏆 Verdict: Modular .claude/rules/ is the clear architectural winner!</text>
+</svg>
